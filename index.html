@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GitHub Finder</title>
+<style>
+body{font-family:sans-serif;margin:0;padding:2rem 1rem;background:#1a1a2e;color:white;min-height:100vh}
+.container{max-width:600px;margin:0 auto}
+h1{text-align:center;color:#00d4aa;margin-bottom:1.5rem}
+.search{display:flex;gap:.5rem;margin-bottom:2rem}
+input{flex:1;padding:.6rem;border:none;border-radius:6px;background:#0a0a0f;color:white;font-size:1rem}
+button{padding:.6rem 1.5rem;border:none;border-radius:6px;background:#e94560;color:white;cursor:pointer;font-weight:bold}
+.profile{display:none;background:#16213e;padding:2rem;border-radius:16px}
+.profile.active{display:block}
+.avatar{width:100px;height:100px;border-radius:50%;margin:0 auto 1rem;display:block}
+.name{text-align:center;font-size:1.5rem;color:#00d4aa;margin-bottom:.25rem}
+.login{text-align:center;color:#888;margin-bottom:1rem}
+.bio{text-align:center;color:#888;margin-bottom:1rem;font-size:.9rem}
+.stats{display:flex;justify-content:space-around;padding:1rem 0;border-top:1px solid #0f3460;border-bottom:1px solid #0f3460;margin-bottom:1rem}
+.stats div{text-align:center;color:#888}
+.stats span{display:block;color:#e94560;font-weight:bold;font-size:1.2rem}
+.repos{list-style:none;padding:0}
+.repos li{background:#0f3460;padding:.75rem 1rem;border-radius:8px;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center}
+.repos li a{color:#00d4aa;text-decoration:none;font-size:.9rem}
+.repos li .stars{color:#888;font-size:.8rem}
+.error{display:none;text-align:center;color:#e94560}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🔍 GitHub Finder</h1>
+<div class="search"><input id="user" placeholder="GitHub username" value="xistey"><button onclick="search()">Search</button></div>
+<div class="error" id="error">User not found</div>
+<div class="profile" id="profile"></div>
+</div>
+<script>
+async function search(){
+const u=document.getElementById('user').value.trim();
+if(!u)return;
+const pEl=document.getElementById('profile'),eEl=document.getElementById('error');
+try{
+const [uRes,rRes]=await Promise.all([fetch('https://api.github.com/users/'+u),fetch('https://api.github.com/users/'+u+'/repos?per_page=5&sort=updated')]);
+if(!uRes.ok){pEl.classList.remove('active');eEl.style.display='block';return}
+const user=await uRes.json(),repos=await rRes.json();
+eEl.style.display='none';
+pEl.innerHTML='<img class="avatar" src="'+user.avatar_url+'"><div class="name">'+user.name+'</div><div class="login">@'+user.login+'</div>'+(user.bio?'<div class="bio">'+user.bio+'</div>':'')+
+'<div class="stats"><div>Repos<br><span>'+user.public_repos+'</span></div><div>Followers<br><span>'+user.followers+'</span></div><div>Following<br><span>'+user.following+'</span></div></div>'+
+'<ul class="repos">'+repos.map(r=>'<li><a href="'+r.html_url+'" target="_blank">'+r.name+'</a><span class="stars">⭐ '+r.stargazers_count+'</span></li>').join('')+'</ul>';
+pEl.classList.add('active');
+}catch{pEl.classList.remove('active');eEl.style.display='block'}}
+search();
+</script>
+</body>
+</html>
